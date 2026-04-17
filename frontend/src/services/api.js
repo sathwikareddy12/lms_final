@@ -43,7 +43,7 @@
 // export const apiGetStats = () => request("GET", "/admin/stats");
 // export const apiGetAllUsers = () => request("GET", "/admin/users");
 // export const apiGetLateFees = () => request("GET", "/admin/latefees");
-const BASE = "/api";
+const BASE = import.meta.env.VITE_API_URL;
 
 function getToken() {
   return localStorage.getItem("token");
