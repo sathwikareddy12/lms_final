@@ -70,7 +70,7 @@ export default function LateFeeView() {
       <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 4px" }}>Late Fee Tracking</h1>
       <p style={{ color: "#666", marginBottom: 28 }}>Monitor and track overdue fees</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 28 }}>
-        {[{ label: "Total Late Fees", value: `$${total.toFixed(2)}`, icon: "💲", color: "#1971c2" }, { label: "Pending Collection", value: `$${pending.toFixed(2)}`, icon: "⚠️", color: "#e03131" }, { label: "Collected", value: `$${collected.toFixed(2)}`, icon: "💲", color: "#2d9348" }].map((s) => (
+        {[{ label: "Total Late Fees", value: `₹${total.toFixed(2)}`, icon: "₹", color: "#1971c2" }, { label: "Pending Collection", value: `₹${pending.toFixed(2)}`, icon: "⚠️", color: "#e03131" }, { label: "Collected", value: `₹${collected.toFixed(2)}`, icon: "₹", color: "#2d9348" }].map((s) => (
           <div key={s.label} style={{ background: "#fff", borderRadius: 12, padding: 24, border: "1px solid #e8edf5", textAlign: "center" }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}>{s.icon}</div>
             <div style={{ color: s.color, fontWeight: 700, fontSize: 28 }}>{s.value}</div>
@@ -98,7 +98,7 @@ export default function LateFeeView() {
                 <td style={{ padding: "14px 16px" }}>
                   <span style={{ padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, background: f.returnedDate ? "#e6f9ee" : "#fff3e0", color: f.returnedDate ? "#2d9348" : "#e07b39" }}>{f.returnedDate ? "Paid" : "Pending"}</span>
                 </td>
-                <td style={{ padding: "14px 16px", color: "#e03131", fontWeight: 700, fontSize: 14 }}>${f.fee.toFixed(2)}</td>
+                <td style={{ padding: "14px 16px", color: "#e03131", fontWeight: 700, fontSize: 14 }}>₹{f.fee.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>

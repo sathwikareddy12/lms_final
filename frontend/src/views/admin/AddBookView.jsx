@@ -65,25 +65,38 @@
 //     </div>
 //   );
 // }
-import React, { useState } from "react";
-import { apiAddBook } from "../../services/api";
-import { GENRES, COVER_COLORS } from "../../models/libraryModel";
+import React, { useState, useRef } from "react";
+import { apiAddBook, apiUploadFile } from "../../services/api";
+import { COVER_COLORS, RESOURCE_TYPES } from "../../models/libraryModel";
 
 export default function AddBookView() {
-  const [form, setForm] = useState({ title: "", author: "", isbn: "", genre: "", year: "2026", copies: 1, color: COVER_COLORS[0], description: "" });
+  const fileInputRef = useRef(null);
+  const [form, setForm] = useState({ title: "", author: "", isbn: "", year: "2026", copies: 1, color: COVER_COLORS[0], description: "", resourceType: "Books" });
+  const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit() {
     if (!form.title.trim()) return setError("Book title is required.");
     if (!form.author.trim()) return setError("Author is required.");
-    if (!form.genre) return setError("Genre is required.");
+    if (form.resourceType !== "Books" && !file) return setError("Please upload PDF for this resource type");
     setLoading(true);
     try {
-      await apiAddBook({ ...form, copies: parseInt(form.copies), year: parseInt(form.year) });
-      setForm({ title: "", author: "", isbn: "", genre: "", year: "2026", copies: 1, color: COVER_COLORS[0], description: "" });
+      let uploadedUrl = null;
+      if (file) {
+        const formData = new FormData();
+        formData.append("pdf", file);
+        const uploadRes = await apiUploadFile(formData);
+        uploadedUrl = uploadRes.url;
+      }
+      
+      await apiAddBook({ ...form, copies: parseInt(form.copies), year: parseInt(form.year), pdfUrl: uploadedUrl });
+      
+      setForm({ title: "", author: "", isbn: "", year: "2026", copies: 1, color: COVER_COLORS[0], description: "", resourceType: "Books" });
+      setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setError("");
-      alert("Book added successfully!");
+      alert("Resource added successfully!");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -104,16 +117,22 @@ export default function AddBookView() {
           <div>{label("Author", true)}<input style={inputStyle} placeholder="Author name" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} /></div>
           <div>{label("ISBN")}<input style={inputStyle} placeholder="978-0-000-00000-0" value={form.isbn} onChange={(e) => setForm({ ...form, isbn: e.target.value })} /></div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-          <div>{label("Genre", true)}
-            <select style={{ ...inputStyle, background: "#fff" }} value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })}>
-              <option value="">Select genre</option>
-              {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+        <div style={{ marginBottom: 16 }}>
+          <div>{label("Resource Type")}
+            <select style={{ ...inputStyle, background: "#fff" }} value={form.resourceType} onChange={(e) => setForm({ ...form, resourceType: e.target.value })}>
+              {RESOURCE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
-          <div>{label("Published Year")}<input style={inputStyle} type="number" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} /></div>
         </div>
-        <div style={{ marginBottom: 16 }}>{label("Total Copies")}<input style={{ ...inputStyle, width: 200 }} type="number" min={1} value={form.copies} onChange={(e) => setForm({ ...form, copies: e.target.value })} /></div>
+        <div style={{ marginBottom: 16 }}>
+          {label("Upload PDF", form.resourceType !== "Books")}
+          <input type="file" accept="application/pdf" ref={fileInputRef} onChange={(e) => setFile(e.target.files[0])} style={{ ...inputStyle, background: "#f8f9ff" }} />
+          {file && <div style={{ marginTop: 6, fontSize: 13, color: "#3b5bdb" }}>📎 {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</div>}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+          <div>{label("Published Year")}<input style={inputStyle} type="number" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} /></div>
+          <div>{label("Total Copies")}<input style={{ ...inputStyle }} type="number" min={1} value={form.copies} onChange={(e) => setForm({ ...form, copies: e.target.value })} /></div>
+        </div>
         <div style={{ marginBottom: 16 }}>
           {label("Cover Color")}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

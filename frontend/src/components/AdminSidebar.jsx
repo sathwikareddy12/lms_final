@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 
 const navItems = [
   { key: "dashboard", label: "Dashboard", icon: "⊞" },
+  { key: "notifications", label: "Notifications", icon: "📮" },
   { key: "addbook", label: "Add Book", icon: "➕" },
   { key: "allbooks", label: "All Books", icon: "📖" },
   { key: "borrowed", label: "Borrowed Books", icon: "🗂" },
@@ -19,7 +20,7 @@ export default function AdminSidebar({ activePage, setActivePage }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 40, height: 40, background: "#3b5bdb", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>📚</div>
           <div>
-            <div style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>LibraryPro</div>
+            <div style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>LibraFlow</div>
             <div style={{ color: "#8899bb", fontSize: 12 }}>Admin Panel</div>
           </div>
         </div>
@@ -42,6 +43,9 @@ export default function AdminSidebar({ activePage, setActivePage }) {
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 8, border: "none", cursor: "pointer", marginBottom: 4, background: activePage === item.key ? "#3b5bdb" : "transparent", color: activePage === item.key ? "#fff" : "#aab8cc", textAlign: "left", fontSize: 14, fontWeight: activePage === item.key ? 600 : 400 }}>
             <span>{item.icon}</span>
             {item.label}
+            {item.key === "notifications" && state.notifications.filter((n) => n.status === "Pending").length > 0 && (
+              <span style={{ marginLeft: "auto", background: "#e03131", color: "#fff", borderRadius: "50%", width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{state.notifications.filter((n) => n.status === "Pending").length}</span>
+            )}
           </button>
         ))}
       </nav>

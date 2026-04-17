@@ -5,7 +5,7 @@
 //     title: { type: String, required: true, trim: true },
 //     author: { type: String, required: true, trim: true },
 //     isbn: { type: String, default: "" },
-//     genre: { type: String, required: true },
+
 //     year: { type: Number, required: true },
 //     copies: { type: Number, required: true, default: 1 },
 //     available: { type: Number, required: true, default: 1 },
@@ -23,10 +23,12 @@ const bookSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     author: { type: String, required: true, trim: true },
     isbn: { type: String, default: "" },
-    genre: { type: String, required: true },
+
     year: { type: Number, required: true },
     copies: { type: Number, required: true, default: 1 },
     available: { type: Number, required: true, default: 1 },
+    resourceType: { type: String, default: "Books" },
+    pdfUrl: { type: String, default: null },
     color: { type: String, default: "#4a90d9" },
     description: { type: String, default: "" },
   },

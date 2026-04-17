@@ -1,7 +1,8 @@
 const BorrowRecord = require("../models/BorrowRecord");
 const Book = require("../models/Book");
+const Notification = require("../models/Notification");
 
-const FEE_PER_DAY = 0.50;
+const FEE_PER_DAY = 2.0;
 
 // auto-update overdue status
 const refreshStatuses = async () => {
@@ -41,17 +42,25 @@ const borrowBook = async (req, res) => {
     if (!book) return res.status(404).json({ message: "Book not found" });
     if (book.available < 1) return res.status(400).json({ message: "No copies available" });
 
-    const already = await BorrowRecord.findOne({ book: book._id, user: req.user._id, status: { $in: ["borrowed", "overdue"] } });
-    if (already) return res.status(400).json({ message: "You already have this book" });
+    const already = await BorrowRecord.findOne({ book: book._id, user: req.user._id, status: { $in: ["pending", "borrowed", "overdue"] } });
+    if (already) return res.status(400).json({ message: "You already have or requested this book" });
 
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 14);
 
-    const record = await BorrowRecord.create({ book: book._id, user: req.user._id, dueDate });
-    book.available -= 1;
-    await book.save();
+    const record = await BorrowRecord.create({ book: book._id, user: req.user._id, dueDate, status: "pending" });
+    // book.available -= 1; /* Decremented only when accepted */
 
     const populated = await record.populate("book");
+    
+    await Notification.create({
+      user: req.user._id,
+      type: "borrow_request",
+      status: "Pending",
+      message: `User '${req.user.name}' requested to borrow '${book.title}'.`,
+      recordId: record._id,
+    });
+
     res.status(201).json(populated);
   } catch (err) {
     res.status(500).json({ message: err.message });

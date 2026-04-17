@@ -41,19 +41,14 @@
 //   );
 // }
 import React, { useEffect, useState } from "react";
-import { apiGetMyBorrows, apiReturnBook } from "../../services/api";
+import { apiGetMyBorrows } from "../../services/api";
 
 export default function BorrowedBooksView() {
   const [borrows, setBorrows] = useState([]);
 
   useEffect(() => { apiGetMyBorrows().then(setBorrows).catch(console.error); }, []);
 
-  async function handleReturn(id) {
-    try {
-      const updated = await apiReturnBook(id);
-      setBorrows((prev) => prev.map((b) => b._id === id ? updated : b));
-    } catch (err) { alert(err.message); }
-  }
+
 
   function formatDate(d) {
     return d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
@@ -81,13 +76,10 @@ export default function BorrowedBooksView() {
                 </div>
               </div>
               <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
-                <span style={{ padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: b.status === "overdue" ? "#fee8e8" : b.status === "returned" ? "#e6f9ee" : "#e8f4fd", color: b.status === "overdue" ? "#e03131" : b.status === "returned" ? "#2d9348" : "#1971c2" }}>
-                  {b.status === "overdue" ? `${Math.abs(days)}d overdue` : b.status === "returned" ? "Returned" : `${days}d left`}
+                <span style={{ padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: b.status === "overdue" ? "#fee8e8" : b.status === "returned" ? "#e6f9ee" : b.status === "pending" ? "#fff3e0" : "#e8f4fd", color: b.status === "overdue" ? "#e03131" : b.status === "returned" ? "#2d9348" : b.status === "pending" ? "#e07b39" : "#1971c2" }}>
+                  {b.status === "overdue" ? `${Math.abs(days)}d overdue` : b.status === "returned" ? "Returned" : b.status === "pending" ? "Pending Approval" : `${days}d left`}
                 </span>
-                {b.fee > 0 && <div style={{ color: "#e03131", fontWeight: 600, fontSize: 13 }}>Fee: ${b.fee.toFixed(2)}</div>}
-                {b.status !== "returned" && (
-                  <button onClick={() => handleReturn(b._id)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", border: "1px solid #dde3ee", borderRadius: 8, background: "#fff", cursor: "pointer", fontSize: 13 }}>↩ Return</button>
-                )}
+                {b.fee > 0 && <div style={{ color: "#e03131", fontWeight: 600, fontSize: 13 }}>Fee: ₹{b.fee.toFixed(2)}</div>}
               </div>
             </div>
           );

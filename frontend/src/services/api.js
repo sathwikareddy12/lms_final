@@ -56,11 +56,12 @@ function headers() {
   };
 }
 
-async function request(method, path, body) {
+async function request(method, path, body, isFormData = false) {
+  const reqHeaders = isFormData ? { Authorization: `Bearer ${getToken()}` } : headers();
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: headers(),
-    body: body ? JSON.stringify(body) : undefined,
+    headers: reqHeaders,
+    body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Something went wrong");
@@ -73,7 +74,10 @@ export const apiRegister = (name, email, password, phone) => request("POST", "/a
 export const apiGetMe = () => request("GET", "/auth/me");
 
 // Books
-export const apiGetBooks = (search = "", genre = "") => request("GET", `/books?search=${search}&genre=${genre}`);
+export const apiGetBooks = (search = "", resourceTypes = []) => {
+  const resourceTypeParam = resourceTypes.length > 0 ? `&resourceTypes=${resourceTypes.join(",")}` : "";
+  return request("GET", `/books?search=${search}${resourceTypeParam}`);
+};
 export const apiAddBook = (book) => request("POST", "/books", book);
 export const apiUpdateBook = (id, book) => request("PUT", `/books/${id}`, book);
 export const apiDeleteBook = (id) => request("DELETE", `/books/${id}`);
@@ -88,3 +92,15 @@ export const apiGetAllBorrows = (status = "All") => request("GET", `/borrow/all?
 export const apiGetStats = () => request("GET", "/admin/stats");
 export const apiGetAllUsers = () => request("GET", "/admin/users");
 export const apiGetLateFees = () => request("GET", "/admin/latefees");
+
+// Notifications
+export const apiGetNotifications = () => request("GET", "/notifications");
+export const apiMarkAllRead = () => request("PUT", "/notifications/readAll");
+export const apiDismissNotification = (id) => request("DELETE", `/notifications/${id}`);
+
+// Admin - Additions
+export const apiGetAdminNotifications = () => request("GET", "/notifications/admin");
+export const apiResolveBorrowRequest = (id, action) => request("POST", `/notifications/admin/resolve/${id}`, { action });
+
+// Upload
+export const apiUploadFile = (formData) => request("POST", "/upload", formData, true);

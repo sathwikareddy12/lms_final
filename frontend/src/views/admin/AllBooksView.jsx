@@ -58,12 +58,17 @@
 // }
 import React, { useEffect, useState } from "react";
 import { apiGetBooks, apiDeleteBook } from "../../services/api";
+import { RESOURCE_TYPES } from "../../models/libraryModel";
 
 export default function AllBooksView() {
   const [books, setBooks] = useState([]);
   const [search, setSearch] = useState("");
+  const [resourceType, setResourceType] = useState("All Resource Types");
 
-  useEffect(() => { apiGetBooks(search).then(setBooks).catch(console.error); }, [search]);
+  useEffect(() => { 
+    const filterOption = resourceType === "All Resource Types" ? [] : [resourceType];
+    apiGetBooks(search, filterOption).then(setBooks).catch(console.error); 
+  }, [search, resourceType]);
 
   async function handleDelete(id) {
     if (!window.confirm("Delete this book?")) return;
@@ -76,13 +81,19 @@ export default function AllBooksView() {
   return (
     <div style={{ padding: 32 }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 4px" }}>All Books</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>Manage the library's book collection ({books.length} books)</p>
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="🔍  Search by title, author, or genre..." style={{ width: "100%", padding: "12px 16px", border: "1px solid #dde3ee", borderRadius: 8, fontSize: 14, marginBottom: 20, outline: "none", boxSizing: "border-box" }} />
+      <p style={{ color: "#666", marginBottom: 24 }}>Manage the library's collection ({books.length} items)</p>
+      <div style={{ display: "flex", gap: 16, marginBottom: 20 }}>
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="🔍  Search by title or author..." style={{ flex: 1, padding: "12px 16px", border: "1px solid #dde3ee", borderRadius: 8, fontSize: 14, outline: "none", boxSizing: "border-box" }} />
+        <select value={resourceType} onChange={(e) => setResourceType(e.target.value)} style={{ padding: "12px 16px", border: "1px solid #dde3ee", borderRadius: 8, fontSize: 14, outline: "none", backgroundColor: "#fff", cursor: "pointer", width: 240 }}>
+          <option value="All Resource Types">All Resource Types</option>
+          {RESOURCE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </div>
       <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e8edf5", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ background: "#f8f9fb" }}>
-              {["Book", "Genre", "Year", "Copies", "Available", "Actions"].map((h) => (
+              {["Book", "Year", "Copies", "Available", "Actions"].map((h) => (
                 <th key={h} style={{ padding: "14px 16px", textAlign: "left", fontSize: 13, color: "#666", fontWeight: 600, borderBottom: "1px solid #e8edf5" }}>{h}</th>
               ))}
             </tr>
@@ -96,7 +107,7 @@ export default function AllBooksView() {
                     <div><div style={{ fontWeight: 600, fontSize: 14 }}>{b.title}</div><div style={{ color: "#888", fontSize: 12 }}>{b.author}</div></div>
                   </div>
                 </td>
-                <td style={{ padding: "14px 16px" }}><span style={{ background: "#f0f2f5", padding: "4px 10px", borderRadius: 6, fontSize: 12 }}>{b.genre}</span></td>
+
                 <td style={{ padding: "14px 16px", color: "#666", fontSize: 14 }}>{b.year}</td>
                 <td style={{ padding: "14px 16px", fontSize: 14 }}>{b.copies}</td>
                 <td style={{ padding: "14px 16px", fontSize: 14, fontWeight: 600, color: b.available > 2 ? "#2d9348" : b.available > 0 ? "#e07b39" : "#e03131" }}>{b.available}</td>

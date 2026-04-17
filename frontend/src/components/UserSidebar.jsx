@@ -11,7 +11,7 @@ const navItems = [
 
 export default function UserSidebar({ activePage, setActivePage }) {
   const { state, dispatch } = useApp();
-  const unread = state.notifications.filter((n) => n.isNew).length;
+  const unread = state.notifications.filter((n) => !n.isRead).length;
 
   return (
     <aside style={{ width: 280, minHeight: "100vh", background: "#0f1729", display: "flex", flexDirection: "column", padding: "20px 0" }}>

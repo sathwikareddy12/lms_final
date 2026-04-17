@@ -7,4 +7,5 @@ router.get("/stats", protect, adminOnly, getStats);
 router.get("/users", protect, adminOnly, getAllUsers);
 router.get("/latefees", protect, adminOnly, getLateFees);
 
+
 module.exports = router;

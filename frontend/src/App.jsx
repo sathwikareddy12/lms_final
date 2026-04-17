@@ -136,6 +136,7 @@ import AllBooksView from "./views/admin/AllBooksView";
 import AdminBorrowedBooksView from "./views/admin/BorrowedBooksView";
 import AllUsersView from "./views/admin/AllUsersView";
 import LateFeeView from "./views/admin/LateFeeView";
+import AdminNotificationsView from "./views/admin/AdminNotificationsView";
 
 function UserApp() {
   const [page, setPage] = useState("dashboard");
@@ -158,6 +159,7 @@ function AdminApp() {
   const [page, setPage] = useState("dashboard");
   const pages = {
     dashboard: <AdminDashboardView />,
+    notifications: <AdminNotificationsView />,
     addbook: <AddBookView />,
     allbooks: <AllBooksView />,
     borrowed: <AdminBorrowedBooksView />,

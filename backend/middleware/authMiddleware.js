@@ -14,7 +14,7 @@ const protect = async (req, res, next) => {
 };
 
 const adminOnly = (req, res, next) => {
-  if (req.user?.role === "admin") return next();
+  if (req.user?.role === "admin" || req.user?.role === "superadmin") return next();
   res.status(403).json({ message: "Admin access only" });
 };
 

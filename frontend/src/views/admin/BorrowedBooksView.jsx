@@ -134,9 +134,9 @@ export default function AdminBorrowedBooksView() {
                 <td style={{ padding: "14px 16px" }}>
                   <span style={{ padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, background: b.status === "overdue" ? "#fee8e8" : b.status === "returned" ? "#e6f9ee" : "#e8f4fd", color: b.status === "overdue" ? "#e03131" : b.status === "returned" ? "#2d9348" : "#1971c2" }}>{b.status}</span>
                 </td>
-                <td style={{ padding: "14px 16px", color: b.fee > 0 ? "#e03131" : "#888", fontWeight: b.fee > 0 ? 600 : 400, fontSize: 14 }}>{b.fee > 0 ? `$${b.fee.toFixed(2)}` : "—"}</td>
+                <td style={{ padding: "14px 16px", color: b.fee > 0 ? "#e03131" : "#888", fontWeight: b.fee > 0 ? 600 : 400, fontSize: 14 }}>{b.fee > 0 ? `₹${b.fee.toFixed(2)}` : "—"}</td>
                 <td style={{ padding: "14px 16px" }}>
-                  {b.status !== "returned" && (
+                  {["borrowed", "overdue"].includes(b.status) && (
                     <button onClick={() => handleReturn(b._id)} style={{ display: "flex", alignItems: "center", gap: 4, padding: "6px 12px", border: "1px solid #dde3ee", borderRadius: 8, background: "#fff", cursor: "pointer", fontSize: 13 }}>↩ Return</button>
                   )}
                 </td>

@@ -3,10 +3,13 @@ const Book = require("../models/Book");
 // GET /api/books
 const getAllBooks = async (req, res) => {
   try {
-    const { search, genre } = req.query;
+    const { search, resourceTypes } = req.query;
     let query = {};
     if (search) query.$or = [{ title: new RegExp(search, "i") }, { author: new RegExp(search, "i") }];
-    if (genre && genre !== "All") query.genre = genre;
+    if (resourceTypes) {
+      const typesArray = resourceTypes.split(",").map(t => t.trim());
+      if (typesArray.length > 0) query.resourceType = { $in: typesArray };
+    }
     const books = await Book.find(query);
     res.json(books);
   } catch (err) {
@@ -17,9 +20,9 @@ const getAllBooks = async (req, res) => {
 // POST /api/books  (admin)
 const addBook = async (req, res) => {
   try {
-    const { title, author, isbn, genre, year, copies, color, description } = req.body;
-    if (!title || !author || !genre) return res.status(400).json({ message: "Title, author and genre are required" });
-    const book = await Book.create({ title, author, isbn, genre, year, copies, available: copies, color, description });
+    const { title, author, isbn, year, copies, color, description, resourceType, pdfUrl } = req.body;
+    if (!title || !author) return res.status(400).json({ message: "Title and author are required" });
+    const book = await Book.create({ title, author, isbn, year, copies, available: copies, color, description, resourceType: resourceType || "Books", pdfUrl });
     res.status(201).json(book);
   } catch (err) {
     res.status(500).json({ message: err.message });

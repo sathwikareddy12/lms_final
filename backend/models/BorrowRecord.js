@@ -23,7 +23,7 @@ const borrowRecordSchema = new mongoose.Schema(
     borrowedDate: { type: Date, default: Date.now },
     dueDate: { type: Date, required: true },
     returnedDate: { type: Date, default: null },
-    status: { type: String, enum: ["borrowed", "overdue", "returned"], default: "borrowed" },
+    status: { type: String, enum: ["pending", "borrowed", "overdue", "returned", "rejected"], default: "pending" },
     fee: { type: Number, default: 0 },
   },
   { timestamps: true }

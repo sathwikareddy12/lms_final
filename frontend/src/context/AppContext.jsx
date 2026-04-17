@@ -94,7 +94,7 @@
 //   return useContext(AppContext);
 // }
 import React, { createContext, useContext, useReducer, useEffect } from "react";
-import { apiGetMe } from "../services/api";
+import { apiGetMe, apiGetNotifications, apiGetAdminNotifications } from "../services/api";
 
 const AppContext = createContext();
 
@@ -109,14 +109,20 @@ function reducer(state, action) {
   switch (action.type) {
     case "LOGIN":
       localStorage.setItem("token", action.payload.token);
-      return { ...state, currentUser: action.payload, isAdmin: action.payload.role === "admin", loading: false };
+      return { ...state, currentUser: action.payload, isAdmin: action.payload.role === "admin" || action.payload.role === "superadmin", loading: false };
     case "LOGOUT":
       localStorage.removeItem("token");
-      return { ...state, currentUser: null, isAdmin: false, loading: false };
+      return { ...state, currentUser: null, isAdmin: false, loading: false, notifications: [] };
     case "SET_USER":
-      return { ...state, currentUser: action.payload, isAdmin: action.payload.role === "admin", loading: false };
+      return { ...state, currentUser: action.payload, isAdmin: action.payload.role === "admin" || action.payload.role === "superadmin", loading: false };
     case "SET_LOADING":
       return { ...state, loading: action.payload };
+    case "SET_NOTIFICATIONS":
+      return { ...state, notifications: action.payload };
+    case "MARK_NOTIFICATIONS_READ":
+      return { ...state, notifications: state.notifications.map(n => ({ ...n, isRead: true })) };
+    case "DISMISS_NOTIFICATION":
+      return { ...state, notifications: state.notifications.filter(n => n._id !== action.payload) };
     default:
       return state;
   }
@@ -129,7 +135,14 @@ export function AppProvider({ children }) {
     const token = localStorage.getItem("token");
     if (!token) { dispatch({ type: "SET_LOADING", payload: false }); return; }
     apiGetMe()
-      .then((user) => dispatch({ type: "SET_USER", payload: user }))
+      .then((user) => {
+        dispatch({ type: "SET_USER", payload: user });
+        if (user.role === "user") {
+          apiGetNotifications().then(n => dispatch({ type: "SET_NOTIFICATIONS", payload: n })).catch(console.error);
+        } else {
+          apiGetAdminNotifications().then(n => dispatch({ type: "SET_NOTIFICATIONS", payload: n })).catch(console.error);
+        }
+      })
       .catch(() => { localStorage.removeItem("token"); dispatch({ type: "SET_LOADING", payload: false }); });
   }, []);
 
